@@ -1,0 +1,8 @@
+.env
+*.key
+*.pem
+id_*
+authorized_keys
+*.gpg
+*.tar.gz
+*.sql
