@@ -1,0 +1,305 @@
+---
+# Ridley University - configuration as code
+# Applies and checks the hardened state of ridley-ubuntu-server, using the
+# config files kept in this Git repository as the single source of truth.
+#
+#   Dry run (shows what would change):  ansible-playbook site.yml -K --check --diff
+#   Apply:                              ansible-playbook site.yml -K
+#   Only one area:                      ansible-playbook site.yml -K --tags ssh
+
+- name: Ridley University server baseline
+  hosts: ridley
+  become: true
+  vars:
+    repo: "{{ playbook_dir }}/.."
+    packages: [apache2, ufw, fail2ban, python3-systemd, libpam-pwquality,
+               libpam-google-authenticator, mariadb-server, dnsmasq,
+               unattended-upgrades, acl, gnupg, curl]
+
+  tasks:
+    # ---------- 1. Packages ----------
+    - name: Required packages are installed
+      ansible.builtin.apt:
+        name: "{{ packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      tags: packages
+
+    # ---------- 2. Firewall (UFW) ----------
+    - name: Deny all incoming traffic by default
+      community.general.ufw: {default: deny, direction: incoming}
+      tags: firewall
+    - name: Allow outgoing traffic
+      community.general.ufw: {default: allow, direction: outgoing}
+      tags: firewall
+    - name: Allow SSH (OpenSSH profile)
+      community.general.ufw: {rule: allow, name: OpenSSH}
+      tags: firewall
+    - name: Allow HTTP and HTTPS
+      community.general.ufw: {rule: allow, port: "{{ item }}", proto: tcp}
+      loop: ["80", "443"]
+      tags: firewall
+    - name: Allow DNS from the server subnet only
+      community.general.ufw: {rule: allow, port: "53", proto: udp, from_ip: 10.0.2.0/24}
+      tags: firewall
+    - name: Firewall is enabled
+      community.general.ufw: {state: enabled}
+      tags: firewall
+
+    # ---------- 3. SSH: key + MFA ----------
+    - name: SSH hardening drop-in is in place
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/ssh/00-ridley.conf"
+        dest: /etc/ssh/sshd_config.d/00-ridley.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Check and reload SSH
+      tags: ssh
+    - name: Google Authenticator MFA is required by PAM
+      ansible.builtin.lineinfile:
+        path: /etc/pam.d/sshd
+        line: auth required pam_google_authenticator.so nullok
+      tags: ssh
+    - name: Password prompt is disabled in PAM (key + code only)
+      ansible.builtin.lineinfile:
+        path: /etc/pam.d/sshd
+        regexp: '^@include common-auth'
+        line: '# @include common-auth'
+      tags: ssh
+
+    # ---------- 4. Fail2ban and password policy ----------
+    - name: Fail2ban SSH jail
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/security/fail2ban-jail.local"
+        dest: /etc/fail2ban/jail.local
+        mode: "0644"
+      notify: Restart fail2ban
+      tags: security
+    - name: Password complexity (pwquality)
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/security/pwquality.conf"
+        dest: /etc/security/pwquality.conf
+        mode: "0644"
+      tags: security
+    - name: Password ageing and umask (login.defs)
+      ansible.builtin.lineinfile:
+        path: /etc/login.defs
+        regexp: "^{{ item.key }}\\s"
+        line: "{{ item.key }}\t{{ item.value }}"
+      loop:
+        - {key: PASS_MAX_DAYS, value: "90"}
+        - {key: PASS_MIN_DAYS, value: "1"}
+        - {key: PASS_WARN_AGE, value: "14"}
+        - {key: UMASK, value: "027"}
+      tags: security
+
+    # ---------- 5. Web server (Apache HTTPS) ----------
+    - name: Apache modules ssl and headers are enabled
+      community.general.apache2_module: {name: "{{ item }}", state: present}
+      loop: [ssl, headers]
+      notify: Check and reload Apache
+      tags: web
+    - name: Apache status page is disabled
+      community.general.apache2_module: {name: status, state: absent}
+      notify: Check and reload Apache
+      tags: web
+    - name: Apache main config (Options -Indexes)
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/server/apache2.conf"
+        dest: /etc/apache2/apache2.conf
+        mode: "0644"
+      notify: Check and reload Apache
+      tags: web
+    - name: Apache security settings (ServerTokens Prod, ServerSignature Off)
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/server/security.conf"
+        dest: /etc/apache2/conf-available/security.conf
+        mode: "0644"
+      notify: Check and reload Apache
+      tags: web
+    - name: HTTPS site config (TLS 1.2/1.3, HSTS, redirect)
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/server/ridley-ssl.conf"
+        dest: /etc/apache2/sites-available/ridley-ssl.conf
+        mode: "0644"
+      notify: Check and reload Apache
+      tags: web
+    - name: HTTPS site is enabled
+      ansible.builtin.command: a2ensite ridley-ssl
+      args: {creates: /etc/apache2/sites-enabled/ridley-ssl.conf}
+      notify: Check and reload Apache
+      tags: web
+    - name: Website is deployed from Git
+      ansible.builtin.copy:
+        src: "{{ repo }}/website/index.html"
+        dest: /var/www/html/index.html
+        mode: "0644"
+      tags: web
+    - name: TLS private key is present
+      ansible.builtin.stat: {path: /etc/ssl/private/ridley.key}
+      register: tls_key
+      tags: web
+    - name: Stop if the TLS key is missing
+      ansible.builtin.assert:
+        that: tls_key.stat.exists
+        fail_msg: "/etc/ssl/private/ridley.key is missing - restore it before running again"
+      tags: web
+
+    # ---------- 6. Database (MariaDB) ----------
+    - name: MariaDB listens on localhost only
+      ansible.builtin.lineinfile:
+        path: /etc/mysql/mariadb.conf.d/50-server.cnf
+        regexp: '^bind-address'
+        line: 'bind-address            = 127.0.0.1'
+      notify: Restart MariaDB
+      tags: database
+    - name: Encryption-at-rest config (must be 0644 or MariaDB ignores it)
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/database/99-encryption.cnf"
+        dest: /etc/mysql/mariadb.conf.d/99-encryption.cnf
+        mode: "0644"
+      notify: Restart MariaDB
+      tags: database
+
+    # ---------- 7. Internal DNS ----------
+    - name: DNS zone for ridley.local (dnsmasq)
+      ansible.builtin.copy:
+        src: "{{ repo }}/infrastructure/dns/ridley.conf"
+        dest: /etc/dnsmasq.d/ridley.conf
+        mode: "0644"
+      notify: Restart dnsmasq
+      tags: dns
+
+    # ---------- 8. Access control (RBAC) ----------
+    - name: Role groups exist
+      ansible.builtin.group: {name: "{{ item }}", state: present}
+      loop: [university-admin, lecturers, students]
+      tags: rbac
+    - name: Users are in their role groups
+      ansible.builtin.user: {name: "{{ item.user }}", groups: "{{ item.group }}", append: true}
+      loop:
+        - {user: myserver01, group: university-admin}
+        - {user: ridleyadmin, group: university-admin}
+        - {user: lecturer1, group: lecturers}
+        - {user: student1, group: students}
+      tags: rbac
+    - name: University folders (root:university-admin, 2770)
+      ansible.builtin.file:
+        path: "/srv/ridley-university/{{ item }}"
+        state: directory
+        owner: root
+        group: university-admin
+        mode: "2770"
+      loop: ["", learning-materials, student-records, documents, backups]
+      tags: rbac
+    - name: Lecturers and students can pass through the root folder
+      ansible.posix.acl: {path: /srv/ridley-university, entity: "{{ item }}", etype: group, permissions: x, state: present}
+      loop: [lecturers, students]
+      tags: rbac
+    - name: Learning materials - lecturers read/write, students read only
+      ansible.posix.acl:
+        path: /srv/ridley-university/learning-materials
+        entity: "{{ item.0.group }}"
+        etype: group
+        permissions: "{{ item.0.perm }}"
+        default: "{{ item.1 }}"
+        state: present
+      loop: "{{ [{'group': 'lecturers', 'perm': 'rwx'}, {'group': 'students', 'perm': 'rx'}] | product([false, true]) | list }}"
+      tags: rbac
+
+    # ---------- 9. Backups and monitoring ----------
+    - name: Off-host backup disk is mounted
+      ansible.posix.mount:
+        path: /mnt/offhost
+        src: LABEL=ridley-backup
+        fstype: ext4
+        opts: defaults,nofail
+        passno: "2"
+        state: mounted
+      tags: backup
+    - name: Backup and health-check scripts
+      ansible.builtin.copy:
+        src: "{{ repo }}/scripts/{{ item.dir }}/{{ item.name }}.sh"
+        dest: "/usr/local/bin/{{ item.name }}.sh"
+        mode: "0750"
+      loop:
+        - {dir: backup, name: ridley-backup}
+        - {dir: monitoring, name: ridley-healthcheck}
+      tags: [backup, monitoring]
+    - name: Cron schedules (backups 02:00 + every 4h, health check every 5 min)
+      ansible.builtin.copy:
+        src: "{{ repo }}/scripts/{{ item.dir }}/{{ item.name }}.cron"
+        dest: "/etc/cron.d/{{ item.name }}"
+        mode: "0644"
+      loop:
+        - {dir: backup, name: ridley-backup}
+        - {dir: monitoring, name: ridley-healthcheck}
+      tags: [backup, monitoring]
+    - name: Log rotation for Ridley logs
+      ansible.builtin.copy:
+        src: "{{ repo }}/scripts/monitoring/logrotate-ridley"
+        dest: /etc/logrotate.d/ridley
+        mode: "0644"
+      tags: monitoring
+
+    # ---------- 10. Services ----------
+    - name: Services are running and start at boot
+      ansible.builtin.service: {name: "{{ item }}", state: started, enabled: true}
+      loop: [apache2, mariadb, fail2ban, dnsmasq, ufw, cron, unattended-upgrades]
+      tags: services
+
+    # ---------- 11. Compliance checks (read-only) ----------
+    - name: Read effective SSH settings
+      ansible.builtin.command: sshd -T
+      register: sshd_t
+      changed_when: false
+      check_mode: false
+      tags: verify
+    - name: SSH policy is enforced
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd_t.stdout"
+          - "'passwordauthentication no' in sshd_t.stdout"
+          - "'maxauthtries 3' in sshd_t.stdout"
+        success_msg: "SSH: no root login, no passwords, max 3 tries"
+      tags: verify
+    - name: Read database encryption status
+      ansible.builtin.command: >
+        mariadb -N -e "SELECT ENCRYPTION_SCHEME FROM information_schema.INNODB_TABLESPACES_ENCRYPTION
+        WHERE NAME='ridley/students'"
+      register: db_enc
+      changed_when: false
+      check_mode: false
+      tags: verify
+    - name: Student table is encrypted at rest
+      ansible.builtin.assert:
+        that: db_enc.stdout | trim == '1'
+        success_msg: "MariaDB: ridley/students is encrypted"
+      tags: verify
+    - name: Run the health check now
+      ansible.builtin.shell: /usr/local/bin/ridley-healthcheck.sh && tail -n 1 /var/log/ridley-health.log
+      register: health
+      changed_when: false
+      check_mode: false
+      tags: verify
+    - name: All health checks passed
+      ansible.builtin.assert:
+        that: "'Problems: 0' in health.stdout"
+        success_msg: "Health check: all services, website, disks and backups OK"
+      tags: verify
+
+  handlers:
+    - name: Check and reload SSH
+      ansible.builtin.shell: sshd -t && systemctl reload ssh
+      changed_when: true
+    - name: Check and reload Apache
+      ansible.builtin.shell: apache2ctl configtest && systemctl reload apache2
+      changed_when: true
+    - name: Restart fail2ban
+      ansible.builtin.service: {name: fail2ban, state: restarted}
+    - name: Restart MariaDB
+      ansible.builtin.service: {name: mariadb, state: restarted}
+    - name: Restart dnsmasq
+      ansible.builtin.service: {name: dnsmasq, state: restarted}

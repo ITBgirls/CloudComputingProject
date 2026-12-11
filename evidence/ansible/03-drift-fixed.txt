@@ -1,0 +1,61 @@
+
+PLAY [Ridley University server baseline] ***************************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'ridley-ubuntu-server' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [ridley-ubuntu-server]
+
+TASK [SSH hardening drop-in is in place] ***************************************
+--- before: /etc/ssh/sshd_config.d/00-ridley.conf
++++ after: /home/myserver01/CloudComputingProject/infrastructure/ssh/00-ridley.conf
+@@ -5,7 +5,7 @@
+ UsePAM yes
+ AuthenticationMethods publickey,keyboard-interactive
+ AllowGroups university-admin
+-MaxAuthTries 6
++MaxAuthTries 3
+ MaxSessions 2
+ X11Forwarding no
+ AllowTcpForwarding no
+
+changed: [ridley-ubuntu-server]
+
+TASK [Google Authenticator MFA is required by PAM] *****************************
+ok: [ridley-ubuntu-server]
+
+TASK [Password prompt is disabled in PAM (key + code only)] ********************
+ok: [ridley-ubuntu-server]
+
+TASK [Read effective SSH settings] *********************************************
+ok: [ridley-ubuntu-server]
+
+TASK [SSH policy is enforced] **************************************************
+ok: [ridley-ubuntu-server] => {
+    "changed": false,
+    "msg": "SSH: no root login, no passwords, max 3 tries"
+}
+
+TASK [Read database encryption status] *****************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Student table is encrypted at rest] **************************************
+ok: [ridley-ubuntu-server] => {
+    "changed": false,
+    "msg": "MariaDB: ridley/students is encrypted"
+}
+
+TASK [Run the health check now] ************************************************
+ok: [ridley-ubuntu-server]
+
+TASK [All health checks passed] ************************************************
+ok: [ridley-ubuntu-server] => {
+    "changed": false,
+    "msg": "Health check: all services, website, disks and backups OK"
+}
+
+RUNNING HANDLER [Check and reload SSH] *****************************************
+changed: [ridley-ubuntu-server]
+
+PLAY RECAP *********************************************************************
+ridley-ubuntu-server       : ok=11   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

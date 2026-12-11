@@ -1,0 +1,238 @@
+
+PLAY [Ridley University server baseline] ***************************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'ridley-ubuntu-server' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [ridley-ubuntu-server]
+
+TASK [Required packages are installed] *****************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Deny all incoming traffic by default] ************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Allow outgoing traffic] **************************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Allow SSH (OpenSSH profile)] *********************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Allow HTTP and HTTPS] ****************************************************
+ok: [ridley-ubuntu-server] => (item=80)
+ok: [ridley-ubuntu-server] => (item=443)
+
+TASK [Allow DNS from the server subnet only] ***********************************
+ok: [ridley-ubuntu-server]
+
+TASK [Firewall is enabled] *****************************************************
+ok: [ridley-ubuntu-server]
+
+TASK [SSH hardening drop-in is in place] ***************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Google Authenticator MFA is required by PAM] *****************************
+ok: [ridley-ubuntu-server]
+
+TASK [Password prompt is disabled in PAM (key + code only)] ********************
+ok: [ridley-ubuntu-server]
+
+TASK [Fail2ban SSH jail] *******************************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Password complexity (pwquality)] *****************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Password ageing and umask (login.defs)] **********************************
+--- before: /etc/login.defs (content)
++++ after: /etc/login.defs (content)
+@@ -94,7 +94,7 @@
+ #	PASS_MIN_DAYS	Minimum number of days allowed between password changes.
+ #	PASS_WARN_AGE	Number of days warning given before a password expires.
+ #
+-PASS_MAX_DAYS   90
++PASS_MAX_DAYS	90
+ PASS_MIN_DAYS   1
+ PASS_WARN_AGE   14
+ 
+
+changed: [ridley-ubuntu-server] => (item={'key': 'PASS_MAX_DAYS', 'value': '90'})
+--- before: /etc/login.defs (content)
++++ after: /etc/login.defs (content)
+@@ -95,7 +95,7 @@
+ #	PASS_WARN_AGE	Number of days warning given before a password expires.
+ #
+ PASS_MAX_DAYS   90
+-PASS_MIN_DAYS   1
++PASS_MIN_DAYS	1
+ PASS_WARN_AGE   14
+ 
+ #
+
+changed: [ridley-ubuntu-server] => (item={'key': 'PASS_MIN_DAYS', 'value': '1'})
+--- before: /etc/login.defs (content)
++++ after: /etc/login.defs (content)
+@@ -96,7 +96,7 @@
+ #
+ PASS_MAX_DAYS   90
+ PASS_MIN_DAYS   1
+-PASS_WARN_AGE   14
++PASS_WARN_AGE	14
+ 
+ #
+ # Min/max values for automatic uid selection in useradd(8)
+
+changed: [ridley-ubuntu-server] => (item={'key': 'PASS_WARN_AGE', 'value': '14'})
+--- before: /etc/login.defs (content)
++++ after: /etc/login.defs (content)
+@@ -190,4 +190,4 @@
+ # Debian.
+ #
+ USERGROUPS_ENAB yes
+-UMASK           027
++UMASK	027
+
+changed: [ridley-ubuntu-server] => (item={'key': 'UMASK', 'value': '027'})
+
+TASK [Apache modules ssl and headers are enabled] ******************************
+ok: [ridley-ubuntu-server] => (item=ssl)
+ok: [ridley-ubuntu-server] => (item=headers)
+
+TASK [Apache status page is disabled] ******************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Apache main config (Options -Indexes)] ***********************************
+ok: [ridley-ubuntu-server]
+
+TASK [Apache security settings (ServerTokens Prod, ServerSignature Off)] *******
+ok: [ridley-ubuntu-server]
+
+TASK [HTTPS site config (TLS 1.2/1.3, HSTS, redirect)] *************************
+ok: [ridley-ubuntu-server]
+
+TASK [HTTPS site is enabled] ***************************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Website is deployed from Git] ********************************************
+ok: [ridley-ubuntu-server]
+
+TASK [TLS private key is present] **********************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Stop if the TLS key is missing] ******************************************
+ok: [ridley-ubuntu-server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [MariaDB listens on localhost only] ***************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Encryption-at-rest config (must be 0644 or MariaDB ignores it)] **********
+ok: [ridley-ubuntu-server]
+
+TASK [DNS zone for ridley.local (dnsmasq)] *************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Role groups exist] *******************************************************
+ok: [ridley-ubuntu-server] => (item=university-admin)
+ok: [ridley-ubuntu-server] => (item=lecturers)
+ok: [ridley-ubuntu-server] => (item=students)
+
+TASK [Users are in their role groups] ******************************************
+ok: [ridley-ubuntu-server] => (item={'user': 'myserver01', 'group': 'university-admin'})
+ok: [ridley-ubuntu-server] => (item={'user': 'ridleyadmin', 'group': 'university-admin'})
+ok: [ridley-ubuntu-server] => (item={'user': 'lecturer1', 'group': 'lecturers'})
+ok: [ridley-ubuntu-server] => (item={'user': 'student1', 'group': 'students'})
+
+TASK [University folders (root:university-admin, 2770)] ************************
+ok: [ridley-ubuntu-server] => (item=)
+ok: [ridley-ubuntu-server] => (item=learning-materials)
+ok: [ridley-ubuntu-server] => (item=student-records)
+ok: [ridley-ubuntu-server] => (item=documents)
+ok: [ridley-ubuntu-server] => (item=backups)
+
+TASK [Lecturers and students can pass through the root folder] *****************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: Importing 'to_native' from 'ansible.module_utils._text' is deprecated. This feature will be removed from ansible-core version 2.24. Use ansible.module_utils.common.text.converters instead.
+ok: [ridley-ubuntu-server] => (item=lecturers)
+ok: [ridley-ubuntu-server] => (item=students)
+
+TASK [Learning materials - lecturers read/write, students read only] ***********
+ok: [ridley-ubuntu-server] => (item=[{'group': 'lecturers', 'perm': 'rwx'}, False])
+ok: [ridley-ubuntu-server] => (item=[{'group': 'lecturers', 'perm': 'rwx'}, True])
+ok: [ridley-ubuntu-server] => (item=[{'group': 'students', 'perm': 'rx'}, False])
+ok: [ridley-ubuntu-server] => (item=[{'group': 'students', 'perm': 'rx'}, True])
+
+TASK [Off-host backup disk is mounted] *****************************************
+[DEPRECATION WARNING]: Importing 'to_bytes' from 'ansible.module_utils._text' is deprecated. This feature will be removed from ansible-core version 2.24. Use ansible.module_utils.common.text.converters instead.
+[DEPRECATION WARNING]: Passing `warnings` to `exit_json` or `fail_json` is deprecated. This feature will be removed from ansible-core version 2.23. Use `AnsibleModule.warn` instead.
+ok: [ridley-ubuntu-server]
+
+TASK [Backup and health-check scripts] *****************************************
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+-    "mode": "0750",
++    "mode": "0755",
+     "path": "/usr/local/bin/ridley-backup.sh"
+ }
+
+changed: [ridley-ubuntu-server] => (item={'dir': 'backup', 'name': 'ridley-backup'})
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+-    "mode": "0750",
++    "mode": "0755",
+     "path": "/usr/local/bin/ridley-healthcheck.sh"
+ }
+
+changed: [ridley-ubuntu-server] => (item={'dir': 'monitoring', 'name': 'ridley-healthcheck'})
+
+TASK [Cron schedules (backups 02:00 + every 4h, health check every 5 min)] *****
+ok: [ridley-ubuntu-server] => (item={'dir': 'backup', 'name': 'ridley-backup'})
+ok: [ridley-ubuntu-server] => (item={'dir': 'monitoring', 'name': 'ridley-healthcheck'})
+
+TASK [Log rotation for Ridley logs] ********************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Services are running and start at boot] **********************************
+ok: [ridley-ubuntu-server] => (item=apache2)
+ok: [ridley-ubuntu-server] => (item=mariadb)
+ok: [ridley-ubuntu-server] => (item=fail2ban)
+ok: [ridley-ubuntu-server] => (item=dnsmasq)
+ok: [ridley-ubuntu-server] => (item=ufw)
+ok: [ridley-ubuntu-server] => (item=cron)
+ok: [ridley-ubuntu-server] => (item=unattended-upgrades)
+
+TASK [Read effective SSH settings] *********************************************
+ok: [ridley-ubuntu-server]
+
+TASK [SSH policy is enforced] **************************************************
+ok: [ridley-ubuntu-server] => {
+    "changed": false,
+    "msg": "SSH: no root login, no passwords, max 3 tries"
+}
+
+TASK [Read database encryption status] *****************************************
+ok: [ridley-ubuntu-server]
+
+TASK [Student table is encrypted at rest] **************************************
+ok: [ridley-ubuntu-server] => {
+    "changed": false,
+    "msg": "MariaDB: ridley/students is encrypted"
+}
+
+TASK [Run the health check now] ************************************************
+ok: [ridley-ubuntu-server]
+
+TASK [All health checks passed] ************************************************
+ok: [ridley-ubuntu-server] => {
+    "changed": false,
+    "msg": "Health check: all services, website, disks and backups OK"
+}
+
+PLAY RECAP *********************************************************************
+ridley-ubuntu-server       : ok=42   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

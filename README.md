@@ -26,3 +26,12 @@ Ubuntu Server 26.04 LTS on VirtualBox, hosting the Ridley University website, a 
 Secrets (private keys, passphrases, the MariaDB key file, MFA secrets) are never stored in this repository.
 
 AI assistance (Claude) was used for guidance on commands and configuration; all steps were run, tested and documented by the group.
+
+## Configuration management (Ansible)
+`ansible/site.yml` applies and verifies the server's hardened state using the config files in this repo as the source of truth: firewall, SSH key + MFA, Fail2ban, password policy, Apache HTTPS, MariaDB encryption, DNS, RBAC/ACLs, backups and monitoring. It ends with automatic compliance checks (SSH policy, DB encryption, health check).
+
+    cd ansible
+    ansible-playbook site.yml -K --check --diff   # dry run
+    ansible-playbook site.yml -K                  # apply
+
+Evidence in `evidence/ansible/`: dry run, first apply, drift test (MaxAuthTries changed to 6 and automatically restored to 3), and a second run with changed=0 (idempotent).
