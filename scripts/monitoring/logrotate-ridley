@@ -1,0 +1,7 @@
+/var/log/ridley-health.log /var/log/ridley-backup.log {
+    weekly
+    rotate 4
+    compress
+    missingok
+    notifempty
+}
