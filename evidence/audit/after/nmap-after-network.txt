@@ -1,0 +1,13 @@
+# Nmap 7.98 scan initiated Sat Dec 12 01:55:29 2026 as: nmap -sV -p- -oN nmap-after-network.txt 10.0.2.15
+Nmap scan report for ridley-ubuntu-server.local (10.0.2.15)
+Host is up (0.00023s latency).
+Not shown: 65531 filtered tcp ports (no-response)
+PORT    STATE SERVICE  VERSION
+22/tcp  open  ssh      OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 (Ubuntu Linux; protocol 2.0)
+53/tcp  open  domain   dnsmasq 2.92
+80/tcp  open  http     Apache httpd
+443/tcp open  ssl/http Apache httpd
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Sat Dec 12 01:57:40 2026 -- 1 IP address (1 host up) scanned in 131.31 seconds
