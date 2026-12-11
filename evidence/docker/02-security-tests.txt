@@ -1,0 +1,12 @@
+== Container status
+ridley-web  Up About a minute (healthy)  127.0.0.1:8081->8080/tcp
+== Website served by container
+<title>Ridley University – Learn Today, Lead Tomorrow</title>
+== Runs as non-root user
+uid=101(nginx) gid=101(nginx) groups=101(nginx)
+== Root filesystem is read-only
+touch: /usr/share/nginx/html/hack: Read-only file system
+== Port bound to localhost only
+LISTEN 0      4096       127.0.0.1:8081       0.0.0.0:*    users:(("docker-proxy",pid=16233,fd=7))                                              
+== Image
+ridley-web:1.0  91.1MB

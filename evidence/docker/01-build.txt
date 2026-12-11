@@ -1,0 +1,51 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  11.26kB
+Step 1/4 : FROM nginxinc/nginx-unprivileged:alpine
+alpine: Pulling from nginxinc/nginx-unprivileged
+98f56d1336e8: Pulling fs layer
+d7981fdc1147: Pulling fs layer
+be5591e0fb89: Pulling fs layer
+42fc578c1955: Pulling fs layer
+f0d04b8df509: Pulling fs layer
+ba11abd8fbe4: Pulling fs layer
+e2de96513ba9: Pulling fs layer
+07332018f47f: Pulling fs layer
+3c794113eaed: Pulling fs layer
+44136fa355b3: Download complete
+168e96349f7c: Download complete
+98f56d1336e8: Download complete
+be5591e0fb89: Download complete
+42fc578c1955: Download complete
+3c794113eaed: Download complete
+f0d04b8df509: Download complete
+ba11abd8fbe4: Download complete
+d7981fdc1147: Download complete
+07332018f47f: Download complete
+e2de96513ba9: Download complete
+e2de96513ba9: Pull complete
+98f56d1336e8: Pull complete
+be5591e0fb89: Pull complete
+42fc578c1955: Pull complete
+3c794113eaed: Pull complete
+07332018f47f: Pull complete
+f0d04b8df509: Pull complete
+ba11abd8fbe4: Pull complete
+d7981fdc1147: Pull complete
+Digest: sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+Status: Downloaded newer image for nginxinc/nginx-unprivileged:alpine
+ ---> b5047b9b7684
+Step 2/4 : COPY website/index.html /usr/share/nginx/html/index.html
+ ---> 4acc72f46fbc
+Step 3/4 : EXPOSE 8080
+ ---> Running in 95af8a5dfba6
+ ---> Removed intermediate container 95af8a5dfba6
+ ---> 7fa435c3fc23
+Step 4/4 : HEALTHCHECK --interval=30s --timeout=3s   CMD wget -qO- http://127.0.0.1:8080/ | grep -q "Ridley University" || exit 1
+ ---> Running in cd993b4c44b7
+ ---> Removed intermediate container cd993b4c44b7
+ ---> a5f2223cbf35
+Successfully built a5f2223cbf35
+Successfully tagged ridley-web:1.0

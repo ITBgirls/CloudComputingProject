@@ -35,3 +35,13 @@ AI assistance (Claude) was used for guidance on commands and configuration; all 
     ansible-playbook site.yml -K                  # apply
 
 Evidence in `evidence/ansible/`: dry run, first apply, drift test (MaxAuthTries changed to 6 and automatically restored to 3), and a second run with changed=0 (idempotent).
+
+## Container (Docker)
+`docker/Dockerfile` packages the Ridley website in a hardened container: non-root nginx (uid 101), read-only root filesystem, all Linux capabilities dropped, no-new-privileges, built-in health check, and published on 127.0.0.1 only (Docker port rules can bypass UFW, so it is not exposed to the network). `.dockerignore` keeps configs and evidence out of the image.
+
+    sudo docker build -f docker/Dockerfile -t ridley-web:1.0 .
+    sudo docker run -d --name ridley-web --restart unless-stopped \
+      --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+      -p 127.0.0.1:8081:8080 ridley-web:1.0
+
+Evidence in `evidence/docker/`: build log and security tests (healthy, non-root, read-only, localhost-only).
