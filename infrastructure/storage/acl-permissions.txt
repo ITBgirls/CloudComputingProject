@@ -1,0 +1,90 @@
+# file: srv/ridley-university
+# owner: root
+# group: university-admin
+# flags: -s-
+user::rwx
+group::rwx
+group:lecturers:--x
+group:students:--x
+mask::rwx
+other::---
+
+# file: srv/ridley-university/student-records
+# owner: root
+# group: university-admin
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+
+# file: srv/ridley-university/backups
+# owner: root
+# group: university-admin
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+
+# file: srv/ridley-university/backups/ridley-backup.tar.gz
+# owner: root
+# group: university-admin
+user::rw-
+group::r--
+other::r--
+
+# file: srv/ridley-university/learning-materials
+# owner: root
+# group: university-admin
+# flags: -s-
+user::rwx
+group::rwx
+group:lecturers:rwx
+group:students:r-x
+mask::rwx
+other::---
+default:user::rwx
+default:group::rwx
+default:group:lecturers:rwx
+default:group:students:r-x
+default:mask::rwx
+default:other::---
+
+# file: srv/ridley-university/learning-materials/lecture1.txt
+# owner: lecturer1
+# group: university-admin
+user::rw-
+group::rwx	#effective:rw-
+group:lecturers:rwx	#effective:rw-
+group:students:r-x	#effective:r--
+mask::rw-
+other::---
+
+# file: srv/ridley-university/documents
+# owner: root
+# group: university-admin
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+
+# file: srv/ridley-university/documents/backup-test.txt
+# owner: root
+# group: university-admin
+user::rw-
+group::r--
+other::r--
+
+# file: srv/ridley-university/documents/test-document.txt
+# owner: root
+# group: university-admin
+user::rw-
+group::rw-
+other::---
+
+# file: srv/ridley-university/documents/access-test.txt
+# owner: myserver01
+# group: university-admin
+user::rw-
+group::rw-
+other::r--
+

@@ -1,0 +1,3 @@
+university-admin:x:1002:ridleyadmin,myserver01
+lecturers:x:1003:lecturer1
+students:x:1004:student1
