@@ -1,0 +1,5 @@
+# Ridley University backups: full at 02:00, database every 4 hours (RPO 4 hours)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 2 * * *              root /usr/local/bin/ridley-backup.sh full >> /var/log/ridley-backup.log 2>&1
+0 6,10,14,18,22 * * *  root /usr/local/bin/ridley-backup.sh db   >> /var/log/ridley-backup.log 2>&1

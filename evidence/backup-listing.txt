@@ -1,0 +1,7 @@
+total 28K
+-rw-r----- 1 root root 1.2K Dec 11 19:24 db_2026-12-11_1924.sql.gz.gpg
+-rw-r----- 1 root root   96 Dec 11 19:24 db_2026-12-11_1924.sql.gz.gpg.sha256
+-rw-r----- 1 root root  564 Dec 11 19:24 srv_2026-12-11_1924.tar.gz.gpg
+-rw-r----- 1 root root   97 Dec 11 19:24 srv_2026-12-11_1924.tar.gz.gpg.sha256
+-rw-r----- 1 root root 5.1K Dec 11 19:24 web_2026-12-11_1924.tar.gz.gpg
+-rw-r----- 1 root root   97 Dec 11 19:24 web_2026-12-11_1924.tar.gz.gpg.sha256
