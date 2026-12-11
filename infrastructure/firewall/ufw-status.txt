@@ -7,6 +7,8 @@ To                         Action      From
 --                         ------      ----
 22/tcp (OpenSSH)           ALLOW IN    Anywhere                  
 80/tcp                     ALLOW IN    Anywhere                  
+443/tcp                    ALLOW IN    Anywhere                  
 22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)             
 80/tcp (v6)                ALLOW IN    Anywhere (v6)             
+443/tcp (v6)               ALLOW IN    Anywhere (v6)             
 
