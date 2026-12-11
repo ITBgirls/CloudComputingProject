@@ -1,0 +1,32 @@
+/srv/ridley-university:
+total 24
+drwxrws--- 6 root university-admin 4096 Dec 11 10:59 .
+drwxr-xr-x 3 root root             4096 Dec 11 10:32 ..
+drwxrws--- 2 root university-admin 4096 Dec 11 11:44 backups
+drwxrws--- 2 root university-admin 4096 Dec 11 11:42 documents
+drwxrws--- 2 root university-admin 4096 Dec 11 10:43 learning-materials
+drwxrws--- 2 root university-admin 4096 Dec 11 10:43 student-records
+
+/srv/ridley-university/backups:
+total 12
+drwxrws--- 2 root university-admin 4096 Dec 11 11:44 .
+drwxrws--- 6 root university-admin 4096 Dec 11 10:59 ..
+-rw-r--r-- 1 root university-admin  280 Dec 11 11:44 ridley-backup.tar.gz
+
+/srv/ridley-university/documents:
+total 12
+drwxrws--- 2 root       university-admin 4096 Dec 11 11:42 .
+drwxrws--- 6 root       university-admin 4096 Dec 11 10:59 ..
+-rw-rw-r-- 1 myserver01 university-admin    0 Dec 11 11:07 access-test.txt
+-rw-r--r-- 1 root       university-admin   32 Dec 11 11:42 backup-test.txt
+-rw-rw---- 1 root       university-admin    0 Dec 11 10:53 test-document.txt
+
+/srv/ridley-university/learning-materials:
+total 8
+drwxrws--- 2 root university-admin 4096 Dec 11 10:43 .
+drwxrws--- 6 root university-admin 4096 Dec 11 10:59 ..
+
+/srv/ridley-university/student-records:
+total 8
+drwxrws--- 2 root university-admin 4096 Dec 11 10:43 .
+drwxrws--- 6 root university-admin 4096 Dec 11 10:59 ..
