@@ -1,0 +1,6 @@
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication yes
+x11forwarding no
+authenticationmethods publickey,keyboard-interactive
