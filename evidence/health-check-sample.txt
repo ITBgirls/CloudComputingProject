@@ -1,0 +1,30 @@
+OK    root disk below 85%
+OK    backup disk below 85%
+OK    database backup newer than 5 hours
+Problems: 0
+=== 2026-12-12 01:30:11 ===
+OK    service apache2 running
+FAIL  service mariadb running
+OK    service ssh running
+OK    service fail2ban running
+OK    service ufw running
+OK    service cron running
+OK    website HTTPS returns 200
+OK    off-host backup disk mounted
+OK    root disk below 85%
+OK    backup disk below 85%
+OK    database backup newer than 5 hours
+Problems: 1
+=== 2026-12-12 01:39:33 ===
+OK    service apache2 running
+OK    service mariadb running
+OK    service ssh running
+OK    service fail2ban running
+OK    service ufw running
+OK    service cron running
+OK    website HTTPS serves Ridley homepage
+OK    off-host backup disk mounted
+OK    root disk below 85%
+OK    backup disk below 85%
+OK    database backup newer than 5 hours
+Problems: 0
